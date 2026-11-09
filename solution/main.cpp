@@ -6,7 +6,7 @@
 /*   By: obutolin <obutolin@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/04 09:04:53 by obutolin          #+#    #+#             */
-/*   Updated: 2026/11/04 09:24:42 by obutolin         ###   ########.fr       */
+/*   Updated: 2026/11/09 12:06:43 by obutolin         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,11 +30,12 @@ int main()
 
 	// 2. Configure server address
 	sockaddr_in serverAddress;
-	std::memset(&serverAddress, 0, sizeof(serverAddress));
 
 	serverAddress.sin_family = AF_INET;
 	serverAddress.sin_addr.s_addr = INADDR_ANY;
 	serverAddress.sin_port = htons(8080);
+	for (int i = 0; i < 8; i++)
+        serverAddress.sin_zero[i] = 0;
 
 	// 3. Bind socket to port
 	if (bind(serverSocket, (struct sockaddr *)&serverAddress,
@@ -59,23 +60,22 @@ int main()
 	// 5. Accept client connection
 	sockaddr_in clientAddress;
 	socklen_t clientSize = sizeof(clientAddress);
-
 	int clientSocket = accept(serverSocket,
-	(struct sockaddr *)&clientAddress,
-	&clientSize);
-
+		(struct sockaddr *)&clientAddress,
+		&clientSize);
 	if (clientSocket == -1)
 	{
 		std::cerr << "Accept failed" << std::endl;
 		close(serverSocket);
 		return 1;
 	}
-
 	std::cout << "Client connected!" << std::endl;
 
 	// 6. Receive message
-	char buffer[1024];
-	std::memset(buffer, 0, sizeof(buffer));
+	int buffer_len = 1024;
+	char buffer[buffer_len];
+	for (int i = 0; i < buffer_len; ++i)
+        buffer[i] = 0;
 
 	ssize_t bytesReceived = recv(clientSocket,
 		buffer, sizeof(buffer) - 1, 0);
@@ -86,9 +86,7 @@ int main()
 
 		// 7. Send response
 		const char *response = "Hello from Webserv!";
-
-		send(clientSocket, response,
-		std::strlen(response), 0);
+		send(clientSocket, response, std::strlen(response), 0);
 	}
 
 	// 8. Close sockets
