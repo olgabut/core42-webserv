@@ -1,6 +1,7 @@
 
 
-## SOCKET and CLOSE functions
+<details>
+  <summary><b>SOCKET and CLOSE functions</b></summary>
 Sockets act as the contact points for network data exchange, it's like endpoints for sending and receiving data across a network.
 Types of sockets:
 - Stream Sockets (TCP)
@@ -38,11 +39,13 @@ int close(int fildes);
 // Example
 close(sockfd);
 ```
+</details>
 
-## HTONS and NTOHS functions
+<details>
+  <summary><b>HTONS and NTOHS functions</b></summary>
 
-HtoNS - Converts multi-byte integer types from **Host** byte order to **Network Byte Order** (**Short**)
-NtoHS - Converts multi-byte integer types from **Network Byte Order** byte order to **Host** (**Short**)
+- HtoNS - Converts multi-byte integer types from **Host** byte order to **Network Byte Order** (**Short**)
+- NtoHS - Converts multi-byte integer types from **Network Byte Order** byte order to **Host** (**Short**)
 
 * Host Byte Order — the byte order used by the local system.
 * Network Byte Order — the byte order used on the network (Big Endian).
@@ -56,7 +59,48 @@ uint16_t ntohs(uint16_t netshort);
 htons(8080);
 ```
 
-## struct sockaddr_in - Structures for handling IPv4 addresses and port
+</details>
+
+<details>
+  <summary><b>SETSOCKOPT function</b></summary>
+Set the socket options
+
+```C++
+#include <sys/socket.h>
+int setsockopt(int socket, int level, int option_name, const void *option_value, socklen_t option_len);
+
+// Return 0 - OK
+//      or return (-1) and errno set.
+// socket - file descriptor - see SOCKET function, higher
+// level - the protocol level at which the option resides
+//      !level = SOL_SOCKET : socket level
+//      level = IPPROTO_TCP : TCP level
+// option_name - option to set
+//      ?option_name = SO_DEBUG : Turns on recording of debugging information. Takes int value (bool)
+//      option_name = SO_BROADCAST : Permits sending of broadcast messages, if this is supported by the protocol. Takes int value (bool)
+//      !option_name = SO_REUSEADDR : In validating addresses supplied to bind() should allow reuse of local addresses, if this is supported by the protocol. Takes int value (bool)
+//      ?option_name = SO_KEEPALIVE : Keeps connections active by enabling the periodic transmission of messages, if this is supported by the protocol. Takes int value (bool). If the connected socket fails to respond to these messages, the connection is broken and threads writing to that socket are notified with a SIGPIPE signal.
+//      option_name = SO_LINGER : the system shall block the calling thread during close()
+//      option_name = SO_OOBINLINE : Leaves received out-of-band data (data marked urgent) inline
+//      option_name = SO_SNDBUF : Sets send buffer size
+//      option_name = SO_RCVBUF : Sets receive buffer size
+//      option_name = SO_DONTROUTE : Requests that outgoing messages bypass the standard routing facilities
+//      option_name = SO_RCVLOWAT : Sets the minimum number of bytes to process for socket input operations
+//      option_name = SO_RCVTIMEO : Sets the timeout value that specifies the maximum amount of time an input function waits until it completes
+//      option_name = SO_SNDLOWAT : Sets the minimum number of bytes to process for socket output operations
+//      option_name = SO_SNDTIMEO : Sets the timeout value specifying the amount of time that an output function blocks because flow control prevents data from being sent
+// *option_value - option value
+// option_len - specifies the size of the option value
+
+// Example
+int opt = 1;
+setsockopt(serverSocket, SOL_SOCKET, SO_REUSEADDR, &opt, sizeof(opt));
+```
+
+</details>
+
+<details>
+  <summary><b>struct sockaddr_in - Structures for handling IPv4 addresses and port</b></summary>
 
 Use in bind and accept functions
 
@@ -82,9 +126,10 @@ serverAddress.sin_family = AF_INET;
 serverAddress.sin_addr.s_addr = INADDR_ANY;
 serverAddress.sin_port = htons(8080);
 ```
+</details>
 
-
-## BIND function
+<details>
+  <summary><b>BIND function</b></summary>
 
 Bind a socket, with a specific local address and port number which allows the socket to listen for incoming connection on that address.
 
@@ -105,8 +150,10 @@ int bind(int socket, const struct sockaddr *address, socklen_t address_len);
 // Example
 bind(sockfd, (struct sockaddr*)&address, sizeof(address));
 ```
+</details>
 
-## LISTEN function
+<details>
+  <summary><b>LISTEN function</b></summary>
 
 Listens for socket connections and limit the queue of incoming connections
 
@@ -124,8 +171,10 @@ int listen(int socket, int backlog);
 // Example
 listen(serverSocket, 5);
 ```
+</details>
 
-## ACCEPT function
+<details>
+  <summary><b>ACCEPT function</b></summary>
 Accepts a new connection on a socket
 
 ```C++
@@ -145,8 +194,10 @@ int accept(int socket, struct sockaddr *restrict address, socklen_t *restrict ad
 int clientSocket = accept(serverSocket, (struct sockaddr *)&clientAddress, &clientSize);
 close(clientAddress);
 ```
+</details>
 
-## RECV function
+<details>
+  <summary><b>RECV function</b></summary>
 
 Receive a message from a connected socket
 
@@ -173,8 +224,10 @@ for (int i = 0; i < buffer_len; ++i)
         buffer[i] = 0;
 ssize_t bytesReceived = recv(clientSocket, buffer, sizeof(buffer) - 1, 0);
 ```
+</details>
 
-## SEND function
+<details>
+  <summary><b>SEND function</b></summary>
 Send a message on a socket
 
 ```C++
@@ -195,7 +248,7 @@ ssize_t send(int socket, const void *buffer, size_t length, int flags);
 const char *response = "Hello from Webserv!";
 send(clientSocket, response, std::strlen(response), 0);
 ```
-
+</details>
 
 execve, pipe, strerror, gai_strerror, errno, dup,
 dup2, fork, socketpair,
