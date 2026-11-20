@@ -1,25 +1,25 @@
+
 NAME = webserv
 
 CXX = c++
-DFLAGS = -g -O0 -fsanitize=address,undefined
-CXXFLAGS = -Wall -Wextra -Werror -Wconversion -std=c++98 $(DFLAGS)
+CXXFLAGS = -Wall -Wextra -Werror -Wconversion -std=c++98 -g -O0 -fsanitize=address,undefined -I include
 
+SRC = main.cpp \
+      TcpServer/TcpServer.cpp
 
-SRC   = main.cpp
-
-
-OBJ = $(SRC:.cpp=.o)
+OBJ = $(SRC:%.cpp=build/%.o)
 
 all: $(NAME)
 
 $(NAME): $(OBJ)
 	$(CXX) $(CXXFLAGS) $(OBJ) -o $(NAME)
 
-%.o: %.cpp
+build/%.o: %.cpp
+	mkdir -p $(dir $@)
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJ)
+	rm -rf build
 
 fclean: clean
 	rm -f $(NAME)

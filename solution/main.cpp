@@ -6,7 +6,7 @@
 /*   By: obutolin <obutolin@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/04 09:04:53 by obutolin          #+#    #+#             */
-/*   Updated: 2026/11/13 15:03:30 by obutolin         ###   ########.fr       */
+/*   Updated: 2026/11/18 10:52:00 by obutolin         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,65 +15,68 @@
 #include <netinet/in.h>
 #include <unistd.h>
 #include <cstring>
+
+#include "TcpServer.hpp"
 // ./webserv [configuration file]
 
 
 int main()
 {
-	// Create socket
-	int serverSocket = socket(AF_INET, SOCK_STREAM, 0);
-	if (serverSocket == -1)
-	{
-		std::cerr << "Socket creation failed" << std::endl;
-		return 1;
-	}
+	// // Create socket
+	// int serverSocket = socket(AF_INET, SOCK_STREAM, 0);
+	// if (serverSocket == -1)
+	// {
+	// 	std::cerr << "Socket creation failed" << std::endl;
+	// 	return 1;
+	// }
 
-	// Allow reuse of local address
-	int opt = 1;
-    if (setsockopt(serverSocket, SOL_SOCKET, SO_REUSEADDR,
-        &opt, sizeof(opt)) == -1)
-    {
-        std::cerr << "Setsockopt failed" << std::endl;
-        close(serverSocket);
-        return 1;
-    }
+	// // Allow reuse of local address
+	// int opt = 1;
+    // if (setsockopt(serverSocket, SOL_SOCKET, SO_REUSEADDR,
+    //     &opt, sizeof(opt)) == -1)
+    // {
+    //     std::cerr << "Setsockopt failed" << std::endl;
+    //     close(serverSocket);
+    //     return 1;
+    // }
 
 	// Configure server address
-	sockaddr_in serverAddress;
+	// sockaddr_in serverAddress;
 
-	serverAddress.sin_family = AF_INET;
-	serverAddress.sin_addr.s_addr = INADDR_ANY;
-	serverAddress.sin_port = htons(8080);
-	for (int i = 0; i < 8; i++)
-        serverAddress.sin_zero[i] = 0;
+	// serverAddress.sin_family = AF_INET;
+	// serverAddress.sin_addr.s_addr = INADDR_ANY;
+	// serverAddress.sin_port = htons(8080);
+	// for (int i = 0; i < 8; i++)
+    //     serverAddress.sin_zero[i] = 0;
 
-	// 3. Bind socket to port
-	if (bind(serverSocket, (struct sockaddr *)&serverAddress,
-		sizeof(serverAddress)) == -1)
-	{
-		std::cerr << "Bind failed" << std::endl;
-		close(serverSocket);
-		return 1;
-	}
+	// // 3. Bind socket to port
+	// if (bind(serverSocket, (struct sockaddr *)&serverAddress,
+	// 	sizeof(serverAddress)) == -1)
+	// {
+	// 	std::cerr << "Bind failed" << std::endl;
+	// 	close(serverSocket);
+	// 	return 1;
+	// }
 
 	// 4. Start listening
-	if (listen(serverSocket, 5) == -1)
-	{
-		std::cerr << "Listen failed" << std::endl;
-		close(serverSocket);
-		return 1;
-	}
+	// if (listen(serverSocket, 5) == -1)
+	// {
+	// 	std::cerr << "Listen failed" << std::endl;
+	// 	close(serverSocket);
+	// 	return 1;
+	// }
 
-	std::cout << "Server is listening on port 8080..."
-		<< std::endl;
+	// std::cout << "Server is listening on port 8080..."
+	// 	<< std::endl;
 
+	TcpServer server(8080);
 	// 5. Accept client connection
 	while (true)
 	{
 		std::cout << "Waiting for client..." << std::endl;
 		sockaddr_in clientAddress;
 		socklen_t clientSize = sizeof(clientAddress);
-		int clientSocket = accept(serverSocket,
+		int clientSocket = accept(server.getServerSocket(),
 			(struct sockaddr *)&clientAddress,
 			&clientSize);
 		if (clientSocket == -1)
@@ -141,7 +144,7 @@ int main()
 		// 8. Close sockets
 		close(clientSocket);
 	}
-	close(serverSocket);
+	// close(serverSocket);
 
 	return 0;
 }
