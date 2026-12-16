@@ -5,7 +5,7 @@ CXX = c++
 CXXFLAGS = -Wall -Wextra -Werror -Wconversion -std=c++98 -g -O0 -fsanitize=address,undefined -I include
 
 SRC = main.cpp \
-      TcpServer/TcpServer.cpp
+      TcpServer/ServerSocket.cpp
 
 OBJ = $(SRC:%.cpp=build/%.o)
 

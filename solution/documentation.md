@@ -1,4 +1,39 @@
+<details>
+  <summary><b>GETADDINFO and FREEADDINFO</b></summary>
+Translates a human-readable website name (like "google.com") and a port or service (like "http" or "80") into the exact IP addresses and network settings your program needs to connect or listen
+  
+```C++
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <netdb.h>
 
+int getaddrinfo(const char *restrict node,
+               const char *restrict service,
+               const struct addrinfo *restrict hints,
+               struct addrinfo **restrict res);
+
+// Returns 0 if it succeeds
+//      or 1 of the nonzero error codes
+// node - domain name, IP-address or NULL
+// service - port number (string) or service type (example "http")
+// hints - filter (ai_family: AF_UNSPEC, AF_INET, AF_INET6; ai_socktype: SOCK_STREAM, SOCK_DGRAM; flags like AI_PASSIVE or AI_NUMERICHOST).
+// res - pointer to stract addrinfo
+
+void freeaddrinfo(struct addrinfo *res);
+
+
+struct addrinfo {
+    int              ai_flags;
+    int              ai_family;
+    int              ai_socktype;
+    int              ai_protocol;
+    socklen_t        ai_addrlen; //the value will be set by getaddinfo()
+    struct sockaddr *ai_addr; //the value will be set by getaddinfo()
+    char            *ai_canonname; //the value will be set by getaddinfo()
+    struct addrinfo *ai_next; //the value will be set by getaddinfo()
+};
+```
+</details>
 
 <details>
   <summary><b>SOCKET and CLOSE functions</b></summary>
@@ -20,7 +55,7 @@ int sockfd = socket(int domain, int type, int protocol);
 //      domain = AF_UNIX : UNIX domain sockets
 //      domain = AF_UNSPEC : Unspecified
 // type - the socket type
-//      !type = SOCK_STREAM : TCP socket (Byte stream, no message boundaries)
+//      !type = SOCK_STREAM : TCP socket (Byte stream, no message boundaries) two-way connected communication streams
 //      type = SOCK_DGRAM : UDP socket (Individual messages, but with no guarantee of order or delivery)
 //      type = SOCK_SEQPACKET: Individual messages; preserves the order and boundaries of the messages
 // protocol
@@ -259,3 +294,28 @@ getaddrinfo, freeaddrinfo, setsockopt, getsockname,
 getprotobyname, fcntl, read, write, waitpid,
 kill, signal, access, stat, open, opendir, readdir
 and closedir.
+
+
+Список служб на компе
+```
+> cat /etc/services
+or
+> less /etc/services
+```
+Порядок байт
+> lscpu
+
+sudo nvim /etc/hosts - файл с алиасами на IP-адреса
+sudo tcpdump -i any port 53
+sudo resolvectl flash-caches - чистим DNS кэш
+
+
+
+структура http
+https://datatracker.ietf.org/doc/html/rfc1945/
+
+текущие соединения
+lsof -iTCP:33333
+
+утилита для работы с сетевыми соединениями (netcat)
+nc 127.0.0.1 8080
